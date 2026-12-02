@@ -14,7 +14,7 @@ model = load_model("cat_dog_model.keras")
 
 @app.route("/")
 def home():
-    return load_model("cat_dog_model.keras")
+    return render_template("index.html")
 
 @app.route("/predict", methods=["POST"])
 def predict():
