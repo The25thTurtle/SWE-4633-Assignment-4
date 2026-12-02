@@ -47,7 +47,7 @@ train_ds = train_ds.prefetch(tf.data.AUTOTUNE)
 test_ds = test_ds.prefetch(tf.data.AUTOTUNE)
 
 # Build the CNN
-model = tf.keras,Sequential([
+model = tf.keras.Sequential([
     tf.keras.layers.Input(shape=(256, 256, 3)),
 
     # First convolution block
@@ -88,3 +88,29 @@ model.compile(
 
 # Display the model architecture
 model.summary()
+
+# Stop training if validation loss stop improving
+early_stopping = tf.keras.callbacks.EarlyStopping(
+    monitor="val_loss",
+    patience=3,
+    restore_best_weights=True
+)
+
+# Train the CNN
+history = model.fit(
+    train_ds,
+    epochs=10,
+    validation_data=test_ds,
+    callbacks=[early_stopping]
+)
+
+# Evaluate the model on the test dataset
+test_loss, test_accuracy = model.evaluate(test_ds)
+
+print("Test Loss:", test_loss)
+print("Test Accuracy:", test_accuracy)
+
+# Save the trained model
+model.save("cat_dog_model.keras")
+
+print("Model saved successfully!")
