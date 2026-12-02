@@ -32,3 +32,59 @@ print("Classes:", train_ds.class_names)
 for images, labels in train_ds.take(1):
     print("Image shape:", images.shape)
     print("Label shape:", labels.shape)
+
+# Normalize pixel values from 0-255 to 0-1
+train_ds = train_ds.map(
+    lambda images, labels: (images / 255.0, labels)
+)
+
+test_ds = test_ds.map(
+    lambda images, labels: (images / 255.0, labels)
+)
+
+# Improve data loading performance
+train_ds = train_ds.prefetch(tf.data.AUTOTUNE)
+test_ds = test_ds.prefetch(tf.data.AUTOTUNE)
+
+# Build the CNN
+model = tf.keras,Sequential([
+    tf.keras.layers.Input(shape=(256, 256, 3)),
+
+    # First convolution block
+    tf.keras.layers.Conv2D(
+        32, (3, 3), activation="relu"
+    ),
+    tf.keras.layers.MaxPooling2D((2, 2)),
+
+    # Second convolution block
+    tf.keras.layers.Conv2D(
+            64, (3, 3), activation="relu"
+        ),
+    tf.keras.layers.MaxPooling2D((2, 2)),
+
+    # Third convolution block
+    tf.keras.layers.Conv2D(
+            128, (3, 3), activation="relu"
+        ),
+    tf.keras.layers.MaxPooling2D((2, 2)),
+
+    # Convert feature maps into a single vector
+    tf.keras.layers.GlobalAveragePooling2D(),
+
+    # Classification layers
+    tf.keras.layers.Dense(128, activation="relu"),
+    tf.keras.layers.Dropout(0.5),
+
+    # Output: probability of dog
+    tf.keras.layers.Dense(1, activation="sigmoid")
+])
+
+# Configure the model for training
+model.compile(
+    optimizer="adam",
+    loss="binary_crossentropy",
+    metrics=["accuracy"]
+)
+
+# Display the model architecture
+model.summary()
